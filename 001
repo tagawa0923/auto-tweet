@@ -1,0 +1,87 @@
+# 自動ツイート投稿ボット セットアップ手順
+
+Claude APIでツイート文を自動生成し、毎日決まった時間にX(Twitter)へ自動投稿する仕組みです。GitHub Actionsを使うので、自分のPCを起動しっぱなしにする必要はありません。
+
+## 事前に必要なもの
+
+1. GitHubアカウント
+2. X Developer Portal のアカウントと、投稿権限付きのAPIキー4点
+   - API Key
+   - API Secret
+   - Access Token
+   - Access Token Secret
+3. Anthropic APIキー(Claude API)
+
+---
+
+## セットアップ手順
+
+### ステップ1: X Developer Portalでアプリを作成
+
+1. https://developer.x.com/ にアクセスし、開発者アカウントを申請・登録
+2. 新しいアプリ(Project & App)を作成
+3. アプリの設定で **「Read and Write」権限** を必ず有効にする(デフォルトはRead onlyのことが多いので要確認)
+4. 「Keys and tokens」タブから以下を発行・控える
+   - API Key / API Key Secret
+   - Access Token / Access Token Secret
+   ※ 権限をRead and Writeに変更した後は、Access Tokenを再発行する必要があります
+
+### ステップ2: Anthropic APIキーを取得
+
+1. https://console.anthropic.com/ にログイン
+2. 「API Keys」からキーを新規発行
+
+### ステップ3: このフォルダをGitHubリポジトリにする
+
+```bash
+cd auto-tweet
+git init
+git add .
+git commit -m "初回コミット: 自動ツイートボット"
+git branch -M main
+git remote add origin https://github.com/【あなたのユーザー名】/【リポジトリ名】.git
+git push -u origin main
+```
+
+GitHub上で先にリポジトリを作成してから、上記のURLを差し替えてください。**Privateリポジトリ推奨**(コード自体に秘密情報は書きませんが念のため)。
+
+### ステップ4: GitHubにSecrets(秘密鍵)を登録
+
+GitHubリポジトリの `Settings` → `Secrets and variables` → `Actions` → `New repository secret` から、以下5つを登録します。
+
+| Secret名 | 値 |
+|---|---|
+| `ANTHROPIC_API_KEY` | Anthropic APIキー |
+| `X_API_KEY` | XのAPI Key |
+| `X_API_SECRET` | XのAPI Key Secret |
+| `X_ACCESS_TOKEN` | XのAccess Token |
+| `X_ACCESS_TOKEN_SECRET` | XのAccess Token Secret |
+
+### ステップ5: 動作確認(手動実行)
+
+1. GitHubリポジトリの `Actions` タブを開く
+2. 「自動ツイート投稿」ワークフローを選択
+3. 右側の `Run workflow` ボタンで手動実行
+4. 実行ログを確認し、実際にXに投稿されるか確認する
+
+エラーが出た場合は、ログに理由が表示されます。よくある原因:
+- X APIの権限がRead onlyのまま(Read and Writeに変更が必要)
+- Secretsの値の入力ミス・貼り付け時の余分な空白
+
+### ステップ6: 自動実行を待つ
+
+設定は完了です。以降は `.github/workflows/auto-tweet.yml` に書かれたスケジュール(デフォルト:毎日 日本時間 朝9:00)で自動的に投稿されます。
+
+---
+
+## カスタマイズ
+
+- **投稿時刻を変える**: `.github/workflows/auto-tweet.yml` の `cron` の値を変更(UTC基準のため、日本時間から9時間引いた値を指定)
+- **投稿頻度を変える**: 例えば1日2回にしたい場合は cron行を追加、または `- cron: "0 0,12 * * *"` のように複数指定
+- **話題のバリエーションを増やす**: `post.js` 内の `TOPICS` 配列に文言を追加するだけで、生成される内容のバリエーションが増えます
+
+## 注意事項
+
+- X API の無料プランには投稿数の上限があります。頻度を上げすぎると制限に引っかかる可能性があるため、事前にX Developer Portalで現在の料金・制限体系を確認してください。
+- Claude APIの利用には従量課金が発生します(1回の生成あたりごく僅かな金額ですが、Anthropic Consoleで使用量を確認できます)。
+- 生成される文章は自動生成のため、まれに意図しない表現になる可能性があります。最初の1〜2週間は投稿内容を定期的に見直すことをおすすめします。
