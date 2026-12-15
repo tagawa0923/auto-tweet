@@ -2,8 +2,9 @@ import json
 import os
 import random
 import sys
+import time
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 import tweepy
 
 BASE_URL = "https://www.packing-sim.com/"
@@ -32,7 +33,6 @@ def simulate_mercari_bundle() -> dict:
     ]
 
     picked = random.sample(items_pool, 2)
-    # 簡易3Dバウンディング計算（最大幅×最大奥行×高さ合計、各辺ソートで回転考慮）
     sorted_dims = [sorted(item["dims"], reverse=True) for item in picked]
     req_l = max(d[0] for d in sorted_dims)
     req_w = max(d[1] for d in sorted_dims)
@@ -47,7 +47,7 @@ def simulate_mercari_bundle() -> dict:
             break
 
     if fitted_idx is None or fitted_idx >= len(boxes) - 1:
-        fitted_idx = 2  # フォールバック
+        fitted_idx = 2
 
     best_box = boxes[fitted_idx]
     next_box = boxes[fitted_idx + 1]
@@ -65,7 +65,7 @@ def simulate_mercari_bundle() -> dict:
 
 def simulate_pallet_loading() -> dict:
     """物流向けT11パレット積載シミュレーション"""
-    pallet_w, pallet_d = 110, 110  # cm
+    pallet_w, pallet_d = 110, 110
     max_h = random.choice([140, 150, 160])
     cartons = [
         {"name": "標準80サイズ箱", "dims": [35, 25, 20]},
@@ -76,7 +76,6 @@ def simulate_pallet_loading() -> dict:
     carton = random.choice(cartons)
     cw, cd, ch = carton["dims"]
 
-    # 向きAと向きBで1段の最大積載数を比較
     layer_a = (pallet_w // cw) * (pallet_d // cd)
     layer_b = (pallet_w // cd) * (pallet_d // cw)
     per_layer = max(layer_a, layer_b)
@@ -119,7 +118,7 @@ def simulate_cushion_trap() -> dict:
 
 
 # ==========================================
-# 2. X文字数カウント（仕様準拠）
+# 2. X文字数カウント & フォールバック生成
 # ==========================================
 def count_x_weighted_length(text_without_url: str) -> int:
     """Xの重み付け文字数を計算（半角1, 全角2, 改行+URLで固定24加算）"""
@@ -129,8 +128,40 @@ def count_x_weighted_length(text_without_url: str) -> int:
     return weight + 24
 
 
+def build_fallback_post(fact_data: dict) -> dict:
+    """Gemini APIが高負荷で落ちた場合の安全なフォールバック投稿文"""
+    scenario = fact_data["scenario_type"]
+    if scenario == "フリマ・EC同梱サイズ検証":
+        items_str = " ＋ ".join(fact_data["items"])
+        text = (
+            f"【同梱サイズ検証📦】\n"
+            f"{items_str}\n\n"
+            f"👉 {fact_data['recommended_box']}に収納可能！\n"
+            f"{fact_data['cost_saving']}。\n"
+            f"自分の荷物が入るか3Dで確認👇"
+        )
+        return {"campaign_id": "fallback_mercari", "post_text": text}
+
+    if scenario == "BtoB物流パレット積載検証":
+        text = (
+            f"【パレット積載検証📦】\n"
+            f"{fact_data['pallet_spec']}に{fact_data['carton_spec']}を積む場合…\n\n"
+            f"👉 {fact_data['result']}\n"
+            f"3D積載シミュレーションはこちら👇"
+        )
+        return {"campaign_id": "fallback_pallet", "post_text": text}
+
+    fact = fact_data["fact"]
+    text = (
+        f"【梱包の落とし穴⚠️】\n"
+        f"{fact['item']}は単体なら{fact['raw_fit']}ですが、緩衝材を巻くと{fact['with_cushion_fit']}にサイズアップします。\n\n"
+        f"余裕を持った箱選びを3Dで事前チェック👇"
+    )
+    return {"campaign_id": "fallback_cushion", "post_text": text}
+
+
 # ==========================================
-# 3. Gemini APIによる投稿文生成
+# 3. Gemini APIによる投稿文生成（リトライ付き）
 # ==========================================
 def generate_post_with_gemini(fact_data: dict, api_key: str) -> dict:
     client = genai.Client(api_key=api_key)
@@ -152,26 +183,33 @@ def generate_post_with_gemini(fact_data: dict, api_key: str) -> dict:
     prompt = f"以下の検証データをもとに投稿JSONを作成してください:\n{json.dumps(fact_data, ensure_ascii=False, indent=2)}"
 
     for attempt in range(3):
-        response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=system_prompt,
-                temperature=0.85,
-                response_mime_type="application/json",
-            ),
-        )
-        result = json.loads(response.text)
-        post_text = result["post_text"].strip()
-        weighted_len = count_x_weighted_length(post_text)
+        try:
+            response = client.models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    temperature=0.85,
+                    response_mime_type="application/json",
+                ),
+            )
+            result = json.loads(response.text)
+            post_text = result["post_text"].strip()
+            weighted_len = count_x_weighted_length(post_text)
 
-        if weighted_len <= 270:
-            return result
+            if weighted_len <= 270:
+                return result
 
-        print(f"文字数超過のためリトライ ({attempt + 1}/3): {weighted_len}カウント")
-        prompt += f"\n※前回の生成は長すぎました（{weighted_len}カウント）。もっと簡潔に削ってください。"
+            print(f"文字数超過のためリトライ ({attempt + 1}/3): {weighted_len}カウント")
+            prompt += f"\n※前回の生成は長すぎました（{weighted_len}カウント）。もっと簡潔に削ってください。"
 
-    raise RuntimeError("文字数制限内に収まる投稿文を生成できませんでした。")
+        except errors.APIError as e:
+            wait_sec = (attempt + 1) * 15
+            print(f"Gemini API一時エラー ({e.code}): {wait_sec}秒待機してリトライします ({attempt + 1}/3)...")
+            time.sleep(wait_sec)
+
+    print("Gemini APIの混雑が解消しないため、フォールバックテンプレートを使用します。")
+    return build_fallback_post(fact_data)
 
 
 # ==========================================
@@ -188,7 +226,6 @@ def main():
         print("Error: 必要な環境変数が不足しています。", file=sys.stderr)
         sys.exit(1)
 
-    # 3つの検証エンジンからランダムに1つ実行
     simulator = random.choice([
         simulate_mercari_bundle,
         simulate_pallet_loading,
@@ -196,7 +233,6 @@ def main():
     ])
     fact_data = simulator()
 
-    # Geminiで投稿文を生成
     generated = generate_post_with_gemini(fact_data, gemini_key)
     campaign_id = generated["campaign_id"]
     post_text = generated["post_text"]
@@ -212,7 +248,6 @@ def main():
     print(full_tweet)
     print("======================")
 
-    # Xへ投稿
     x_client = tweepy.Client(
         consumer_key=x_api_key,
         consumer_secret=x_api_secret,
