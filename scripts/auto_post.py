@@ -254,6 +254,12 @@ def main():
         access_token=x_access_token,
         access_token_secret=x_access_secret,
     )
+
+    # 1. まず認証自体が通っているか確認
+    me = x_client.get_me(user_auth=True)
+    print(f"認証成功アカウント: @{me.data.username}")
+
+    # 2. 投稿を実行
     res = x_client.create_tweet(text=full_tweet)
     print(f"投稿完了! Tweet ID: {res.data['id']}")
 
