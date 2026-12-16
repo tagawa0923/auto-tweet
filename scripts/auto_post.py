@@ -5,9 +5,11 @@ import sys
 import time
 from google import genai
 from google.genai import errors, types
+import requests
 import tweepy
 
 BASE_URL = "https://www.packing-sim.com/"
+TOKEN_FILE = ".new_refresh_token"
 
 
 # ==========================================
@@ -121,7 +123,6 @@ def simulate_cushion_trap() -> dict:
 # 2. X文字数カウント & フォールバック生成
 # ==========================================
 def count_x_weighted_length(text_without_url: str) -> int:
-    """Xの重み付け文字数を計算（半角1, 全角2, 改行+URLで固定24加算）"""
     weight = 0
     for ch in text_without_url:
         weight += 1 if ord(ch) < 128 else 2
@@ -129,7 +130,6 @@ def count_x_weighted_length(text_without_url: str) -> int:
 
 
 def build_fallback_post(fact_data: dict) -> dict:
-    """Gemini APIが高負荷で落ちた場合の安全なフォールバック投稿文"""
     scenario = fact_data["scenario_type"]
     if scenario == "フリマ・EC同梱サイズ検証":
         items_str = " ＋ ".join(fact_data["items"])
@@ -161,7 +161,7 @@ def build_fallback_post(fact_data: dict) -> dict:
 
 
 # ==========================================
-# 3. Gemini APIによる投稿文生成（リトライ付き）
+# 3. Gemini APIによる投稿文生成
 # ==========================================
 def generate_post_with_gemini(fact_data: dict, api_key: str) -> dict:
     client = genai.Client(api_key=api_key)
@@ -213,17 +213,42 @@ def generate_post_with_gemini(fact_data: dict, api_key: str) -> dict:
 
 
 # ==========================================
-# 4. メイン実行フロー
+# 4. OAuth 2.0 トークン更新処理
+# ==========================================
+def refresh_x_oauth2_token(client_id: str, client_secret: str, refresh_token: str) -> tuple[str, str]:
+    """リフレッシュトークンを使って新しいアクセストークンとリフレッシュトークンを取得"""
+    token_url = "https://api.x.com/2/oauth2/token"
+    data = {
+        "grant_type": "refresh_token",
+        "refresh_token": refresh_token,
+    }
+
+    if client_secret:
+        res = requests.post(token_url, data=data, auth=(client_id, client_secret), timeout=30)
+    else:
+        data["client_id"] = client_id
+        res = requests.post(token_url, data=data, timeout=30)
+
+    if res.status_code != 200:
+        raise RuntimeError(f"X OAuth2 トークン更新失敗 ({res.status_code}): {res.text}")
+
+    token_data = res.json()
+    new_access_token = token_data["access_token"]
+    new_refresh_token = token_data.get("refresh_token", refresh_token)
+    return new_access_token, new_refresh_token
+
+
+# ==========================================
+# 5. メイン実行フロー
 # ==========================================
 def main():
     gemini_key = os.environ.get("GEMINI_API_KEY")
-    x_api_key = os.environ.get("X_API_KEY")
-    x_api_secret = os.environ.get("X_API_SECRET")
-    x_access_token = os.environ.get("X_ACCESS_TOKEN")
-    x_access_secret = os.environ.get("X_ACCESS_TOKEN_SECRET")
+    client_id = os.environ.get("X_CLIENT_ID")
+    client_secret = os.environ.get("X_CLIENT_SECRET", "")
+    refresh_token = os.environ.get("X_REFRESH_TOKEN")
 
-    if not all([gemini_key, x_api_key, x_api_secret, x_access_token, x_access_secret]):
-        print("Error: 必要な環境変数が不足しています。", file=sys.stderr)
+    if not all([gemini_key, client_id, refresh_token]):
+        print("Error: GEMINI_API_KEY, X_CLIENT_ID, X_REFRESH_TOKEN のいずれかが未設定です。", file=sys.stderr)
         sys.exit(1)
 
     simulator = random.choice([
@@ -248,19 +273,17 @@ def main():
     print(full_tweet)
     print("======================")
 
-    x_client = tweepy.Client(
-        consumer_key=x_api_key,
-        consumer_secret=x_api_secret,
-        access_token=x_access_token,
-        access_token_secret=x_access_secret,
+    # OAuth 2.0 トークンを更新し、次回用の新しいリフレッシュトークンを即座に保存
+    new_access_token, new_refresh_token = refresh_x_oauth2_token(
+        client_id, client_secret, refresh_token
     )
+    with open(TOKEN_FILE, "w", encoding="utf-8") as f:
+        f.write(new_refresh_token)
+    print("OAuth 2.0 トークンの更新に成功しました。")
 
-    # 1. まず認証自体が通っているか確認
-    me = x_client.get_me(user_auth=True)
-    print(f"認証成功アカウント: @{me.data.username}")
-
-    # 2. 投稿を実行
-    res = x_client.create_tweet(text=full_tweet)
+    # OAuth 2.0 User Context で投稿（user_auth=False が必須）
+    x_client = tweepy.Client(bearer_token=new_access_token)
+    res = x_client.create_tweet(text=full_tweet, user_auth=False)
     print(f"投稿完了! Tweet ID: {res.data['id']}")
 
 
