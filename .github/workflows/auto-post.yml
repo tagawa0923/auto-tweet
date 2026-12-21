@@ -1,9 +1,8 @@
 name: Auto Generate & Post PackingSim
 
 on:
-  schedule:
-    # 毎日 03:15 UTC = 日本時間 12:15 に自動実行
-    - cron: '15 3 * * *'
+  # 毎日自動投稿は2026-12-21に停止（承認投稿 posts/queue/ 方式へ移行）。
+  # 再開する場合は schedule トリガーを戻すこと。
   workflow_dispatch: # 手動テスト実行用
 
 jobs:
@@ -41,3 +40,4 @@ jobs:
             rm -f .new_refresh_token
             echo "次回用の X_REFRESH_TOKEN を自動更新しました。"
           fi
+

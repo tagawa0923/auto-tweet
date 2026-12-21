@@ -1,0 +1,77 @@
+name: Post Approved Queue to X
+
+# 承認済み文面を posts/queue/<日時>.txt としてmainにpushすると投稿される。
+# 投稿成功分は posts/posted/ に記録され、キューファイルは削除される。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'posts/queue/**'
+  workflow_dispatch: # 手動再実行用（失敗したキューの再投稿など）
+
+permissions:
+  contents: write
+
+# 同時実行で二重投稿しないよう直列化する
+concurrency:
+  group: post-queue
+  cancel-in-progress: false
+
+jobs:
+  post-queue:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Post queued texts to X
+        env:
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+        run: python scripts/post_queue.py
+
+      - name: Update rotated X_REFRESH_TOKEN in GitHub Secrets
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -f .new_refresh_token ]; then
+            gh secret set X_REFRESH_TOKEN < .new_refresh_token
+            rm -f .new_refresh_token
+            echo "次回用の X_REFRESH_TOKEN を自動更新しました。"
+          fi
+
+      # 投稿成功分の記録（posts/posted/）とキュー削除をcommitする。
+      # 一部成功・一部失敗でも成功分を残すため if: always()。
+      # GITHUB_TOKEN によるpushはワークフローを再トリガーしないのでループしない。
+      - name: Commit posted records
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posts/
+          if git diff --cached --quiet; then
+            echo "記録する変更はありません。"
+            exit 0
+          fi
+          git commit -m "chore: record posted queue [skip ci]"
+          for i in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            echo "pushに失敗しました。rebaseして再試行します ($i/3)。"
+            git pull --rebase origin main
+          done
+          echo "Error: 投稿記録のpushに失敗しました。キューが残っていると二重投稿の恐れがあるため、手動で確認してください。" >&2
+          exit 1
