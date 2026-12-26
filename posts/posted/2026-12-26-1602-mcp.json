@@ -1,0 +1,7 @@
+{
+  "tweet_id": "2136719460987715885",
+  "url": "https://x.com/packingsim_info/status/2136719460987715885",
+  "posted_at": "2026-12-26T16:03:12.635103+09:00",
+  "source_file": "posts/queue/2026-12-26-1602-mcp.txt",
+  "text": "個人開発の梱包シミュレーター「PackingSim」を、AIから呼べるMCPサーバーとして公開しました📦\n\nClaudeのカスタムコネクタにURLを追加するだけ。認証なし・無料です。\nhttps://mcp.packing-sim.com/mcp\n\n「32×22×12cm・800g、メルカリで送るなら？」と聞けば箱と送料目安を判定します。\n#MCP #個人開発"
+}
