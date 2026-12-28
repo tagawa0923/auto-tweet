@@ -19,3 +19,7 @@ PackingSim（@packingsim_info）のX投稿用リポジトリ。
 ## 毎日自動投稿（停止中）
 
 `scripts/auto_post.py` はシミュレーション結果からGeminiで文面を生成して投稿する旧方式。毎日12:15 JSTのスケジュール実行は2026-12-21に停止した（`.github/workflows/auto-post.yml` の `schedule` トリガーを削除）。手動実行（workflow_dispatch）は残してあるので、再開・テスト時はActions画面から実行できる。
+
+## X指標取得（週1回）
+
+`.github/workflows/x-metrics.yml` が毎週月曜09:30 JSTごろに `scripts/fetch_metrics.py` を実行し、直近28日の投稿の表示回数・いいね・リポスト・返信等を `analytics/metrics-<日付>.json` と `analytics/latest.json` に保存する。認証は投稿と同じOAuth 2.0リフレッシュトークン方式。費用はOwned Reads適用時で1件/bin/bash.001程度。セットアップと403（読み取りスコープ不足）時の再認可手順は `docs/metrics-workflow-setup.md` を参照。
