@@ -1,0 +1,223 @@
+{
+  "fetched_at": "2026-12-28T12:14:15.994359+09:00",
+  "account": {
+    "id": "2132848700481490944",
+    "username": "packingsim_info",
+    "followers": 3,
+    "following": 20,
+    "tweet_count": 18
+  },
+  "lookback_days": 28,
+  "posts": [
+    {
+      "tweet_id": "2136719460987715885",
+      "url": "https://x.com/packingsim_info/status/2136719460987715885",
+      "created_at": "2026-12-26T07:03:12.000Z",
+      "text": "個人開発の梱包シミュレーター「PackingSim」を、AIから呼べるMCPサーバーとして公開しました📦\n\nClaudeのカスタムコネクタにURLを追加するだけ。認証なし・無料です。\nhttps://t.co/Xoh7LKIRlh\n\n「32×22×12cm・800g、メルカリで送るなら？」と聞けば箱と送料目安を判定します。\n#MCP #個人開発",
+      "metrics": {
+        "impressions": 1,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2136659912008597786",
+      "url": "https://x.com/packingsim_info/status/2136659912008597786",
+      "created_at": "2026-12-26T03:06:34.000Z",
+      "text": "2点まとめて買ってもらえたけど、別々に送る？ 同じ箱に入れる？\n\n同梱で送料が下がることもあれば、サイズ区分が上がって逆に高くなることも。\n\n送る前に寸法・重さ・数量から箱と送料目安を3Dで確認できます。無料・登録不要です。\nhttps://t.co/VK27BlMHew\n#メルカリ #梱包",
+      "metrics": {
+        "impressions": 2,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2135673087320580271",
+      "url": "https://x.com/packingsim_info/status/2135673087320580271",
+      "created_at": "2026-12-23T09:45:17.000Z",
+      "text": "25×18×10cm・600gの商品2個、まとめて送るとどの箱？\n\nPackingSimで計算すると、80サイズ1個に収まってフリマ便の送料目安は850円でした。\n\n寸法・重さ・数量を入れるだけで、箱と送料を3Dで確認できます。無料・登録不要です。\nhttps://t.co/VK27BlNf44\n#メルカリ #梱包",
+      "metrics": {
+        "impressions": 7,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2135392069057228914",
+      "url": "https://x.com/packingsim_info/status/2135392069057228914",
+      "created_at": "2026-12-22T15:08:37.000Z",
+      "text": "Museでメルカリの出品下書きができるように。\n\nでも配送方法選びはまだ人間の仕事。ネコポス210円、宅急便コンパクト520円、60サイズ750円――どれで送れる？\n\n出品前に寸法・重さ・数量から箱と送料目安を3Dで確認できるPackingSim。無料・登録不要です。\nhttps://t.co/VK27BlMHew\n#メルカリ #梱包",
+      "metrics": {
+        "impressions": 10,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2134961067759403191",
+      "url": "https://x.com/packingsim_info/status/2134961067759403191",
+      "created_at": "2026-12-21T10:35:58.000Z",
+      "text": "投稿システムのテストです📦 PackingSimは、商品の寸法・重さ・数量から必要な箱と送料の目安を3Dで確認できる無料ツールです。https://t.co/VK27BlMHew #個人開発 #梱包",
+      "metrics": {
+        "impressions": 6,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2134948840268509274",
+      "url": "https://x.com/packingsim_info/status/2134948840268509274",
+      "created_at": "2026-12-21T09:47:23.000Z",
+      "text": "物流のシステム開発を仕事にしていますが、「この商品、どの箱に入る？」は現場でもフリマでも地味に難しい問題です。\n\nPackingSimは、寸法・重さ・数量から必要な箱と送料の目安を3Dで確認できる個人開発ツール。無料・登録不要です。\nhttps://t.co/VK27BlMHew\n#個人開発 #梱包",
+      "metrics": {
+        "impressions": 5,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2134581358848888887",
+      "url": "https://x.com/packingsim_info/status/2134581358848888887",
+      "created_at": "2026-12-20T09:27:09.000Z",
+      "text": "文庫本10冊とパーカー2枚の同梱、120サイズを選んでいませんか？箱を100サイズに最適化すれば、送料が約150円オトクになります📦\nhttps://t.co/mBJ95x7qjk",
+      "metrics": {
+        "impressions": 2,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2134216716259659843",
+      "url": "https://x.com/packingsim_info/status/2134216716259659843",
+      "created_at": "2026-12-19T09:18:11.000Z",
+      "text": "【T11パレットの積載検証】\n40×27×22cmのケースを積載高さ140cm以内で検証。\n縦横の向きを揃えてデッドスペースを削った結果、1段8個×6段の【計48ケース】が限界でした。\n現場の積荷計画にお役立てください📦\nhttps://t.co/DAReDoJUmL",
+      "metrics": {
+        "impressions": 4,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2133871950476857627",
+      "url": "https://x.com/packingsim_info/status/2133871950476857627",
+      "created_at": "2026-12-18T10:28:13.000Z",
+      "text": "箱に入ると思ったのにフタが閉まらない。\n大きめの箱にしたら、今度は送料が上がってしまう。\n\nフリマ発送で地味に悩む箱選び、寸法と重さを入れて必要な箱と送料の目安を3Dで確認できます。無料・登録不要です。\nhttps://t.co/VK27BlMHew\n#メルカリ #梱包",
+      "metrics": {
+        "impressions": 9,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2133860168571986079",
+      "url": "https://x.com/packingsim_info/status/2133860168571986079",
+      "created_at": "2026-12-18T09:41:24.000Z",
+      "text": "精密機器の外箱(23x18x13cm)に全周1.5cmの緩衝材を巻くと各辺+3cmとなり、60サイズの内寸をオーバーして80サイズに跳ね上がります。\n現場では最初から内寸を各辺-2cmして計算すると手戻りがゼロになります💡\nhttps://t.co/gl1UQaZeJn",
+      "metrics": {
+        "impressions": 8,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2133501750745436561",
+      "url": "https://x.com/packingsim_info/status/2133501750745436561",
+      "created_at": "2026-12-17T09:57:10.000Z",
+      "text": "冬物アウターとパーカー2枚、本当に80サイズに入る？\n\n・アウター（圧縮）34×24×9cm\n・パーカー2枚 30×22×10cm\n\nパッキング検証の結果、80サイズ箱にぴったり収まりました📦\n100サイズより送料が約200円オトクに。\nhttps://t.co/D8O9O0Fbiq",
+      "metrics": {
+        "impressions": 12,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2133250855373602893",
+      "url": "https://x.com/packingsim_info/status/2133250855373602893",
+      "created_at": "2026-12-16T17:20:12.000Z",
+      "text": "【T11パレットの積載検証】\n40×27×22cmの飲料ケースは、箱の向きを揃えることで1段8ケース×6段=計48ケース積載可能に📦\nデッドスペースを削る回転パターンのコツを3Dで検証しました。\nhttps://t.co/8cSfs9dwnu",
+      "metrics": {
+        "impressions": 14,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2133204448700706959",
+      "url": "https://x.com/packingsim_info/status/2133204448700706959",
+      "created_at": "2026-12-16T14:15:48.000Z",
+      "text": "【無料・登録不要】商品の寸法と重さを入れるだけで、必要な箱と送料の目安を3Dで確認できる「PackingSim」を公開中📦\nメルカリ便・宅急便の箱選びにどうぞ。\nhttps://t.co/VK27BlMHew\n#メルカリ #梱包 https://t.co/tnunTQW8Oh",
+      "metrics": {
+        "impressions": 76,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 1,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2133201165445709848",
+      "url": "https://x.com/packingsim_info/status/2133201165445709848",
+      "created_at": "2026-12-16T14:02:45.000Z",
+      "text": "商品2個（20×10×15cm・500g）はどの箱に入る？\n\nPackingSimでは80サイズ1個、フリマ便で送料850円の目安に。\n\n寸法と重さから箱と送料を3Dで確認。無料・登録不要です。\nhttps://t.co/VK27BlMHew\n#メルカリ #梱包",
+      "metrics": {
+        "impressions": 24,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    },
+    {
+      "tweet_id": "2132852003768517011",
+      "url": "https://x.com/packingsim_info/status/2132852003768517011",
+      "created_at": "2026-12-15T14:55:18.000Z",
+      "text": "【無料・登録不要】商品のサイズと数量を入れるだけで、最適なダンボール箱と箱詰めイメージを自動計算するWebツール「PackingSim」を公開しています📦\n\n✅ ヤマト・佐川・日本郵便・メルカリ便対応 ✅ アプリ不要・ブラウザですぐ計算\n発送前の箱選びにぜひご活用ください👇 https://t.co/oFiJmTN8hX",
+      "metrics": {
+        "impressions": 34,
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "bookmarks": 0
+      }
+    }
+  ]
+}
