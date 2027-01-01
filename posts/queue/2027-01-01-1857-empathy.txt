@@ -1,7 +1,0 @@
-箱には入ったのに、重さでアウト。
-
-フリマ発送はサイズだけじゃなく重量上限もあって、梱包材込みだと意外と超えます。
-
-PackingSimなら寸法・重さ・数量から、入る箱と送料目安を3Dで確認できます。無料・登録不要です。
-https://packing-sim.com/?utm_source=x&utm_medium=social&utm_campaign=x_regular&utm_content=20270101_empathy
-#メルカリ #梱包
